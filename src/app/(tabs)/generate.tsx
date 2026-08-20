@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
-    StyleSheet, Text, View, TextInput,
+    Alert, ActivityIndicator, StyleSheet, Text, View, TextInput,
     TouchableOpacity
 } from 'react-native'
 import React from 'react'
 import QRCode from 'react-native-qrcode-svg';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as MediaLibrary from 'expo-media-library/legacy';
 
 export default function Generate() {
     const [link, setLink] = useState('');
     const [qrValue, setQrValue] = useState('')
+    const [isSaving, setIsSaving] = useState(false);
+    const qrCodeRef = useRef<any>(null);
 
     const generateQR = () => {
         const value = link.trim();
@@ -16,6 +20,34 @@ export default function Generate() {
         if (!value) return;
 
         setQrValue(value);
+    };
+
+    const downloadQR = async () => {
+        if (!qrCodeRef.current || isSaving) return;
+
+        try {
+            setIsSaving(true);
+            const base64 = await new Promise<string>((resolve) => {
+                qrCodeRef.current.toDataURL(resolve);
+            });
+            const permission = await MediaLibrary.requestPermissionsAsync(true);
+
+            if (permission.status !== 'granted') {
+                Alert.alert('Permission needed', 'Allow photo access to save the QR code.');
+                return;
+            }
+
+            const fileUri = `${FileSystem.cacheDirectory}qr-code-${Date.now()}.png`;
+            await FileSystem.writeAsStringAsync(fileUri, base64, {
+                encoding: FileSystem.EncodingType.Base64,
+            });
+            await MediaLibrary.createAssetAsync(fileUri);
+            Alert.alert('Saved', 'Your QR code was saved to your photos.');
+        } catch {
+            Alert.alert('Could not save QR code', 'Please try again.');
+        } finally {
+            setIsSaving(false);
+        }
     };
     return (
         <View style={styles.container}>
@@ -40,9 +72,20 @@ export default function Generate() {
             {qrValue !== '' && (
                 <View style={styles.qrContainer}>
                     <QRCode
+                        getRef={(ref) => { qrCodeRef.current = ref; }}
                         value={qrValue}
                         size={220}
                     />
+                    <TouchableOpacity
+                        style={[styles.button, styles.downloadButton]}
+                        onPress={downloadQR}
+                        disabled={isSaving}>
+                        {isSaving ? (
+                            <ActivityIndicator color="#fff" />
+                        ) : (
+                            <Text style={styles.buttonText}>Download QR Code</Text>
+                        )}
+                    </TouchableOpacity>
                 </View>
             )}
         </View>
@@ -96,7 +139,13 @@ const styles = StyleSheet.create({
 
     qrContainer: {
         marginTop: 40,
+        width: '100%',
+        alignItems: 'center',
         padding: 20,
         backgroundColor: '#fff',
+    },
+
+    downloadButton: {
+        marginTop: 24,
     },
 });

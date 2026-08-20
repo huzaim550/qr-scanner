@@ -1,9 +1,12 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
+  Alert,
+  Linking,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,6 +17,7 @@ export default function Scan() {
   const [permission, requestPermission] = useCameraPermissions();
   const [scannedValue, setScannedValue] = useState<string | null>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -21,6 +25,30 @@ export default function Scan() {
       return () => setIsCameraActive(false);
     }, []),
   );
+
+  const isWebLink = scannedValue ? isHttpUrl(scannedValue) : false;
+
+  const copyResult = async () => {
+    if (!scannedValue) return;
+    await Clipboard.setStringAsync(scannedValue);
+    setCopied(true);
+  };
+
+  const openLink = async () => {
+    if (!scannedValue || !isWebLink) return;
+    const canOpen = await Linking.canOpenURL(scannedValue);
+
+    if (canOpen) {
+      await Linking.openURL(scannedValue);
+    } else {
+      Alert.alert('Cannot open link', 'This link is not supported on this device.');
+    }
+  };
+
+  const handleBarcodeScanned = ({ data }: { data: string }) => {
+    setCopied(false);
+    setScannedValue(data);
+  };
 
   if (!permission) {
     return (
@@ -51,7 +79,7 @@ export default function Scan() {
           style={StyleSheet.absoluteFill}
           facing="back"
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-          onBarcodeScanned={({ data }) => setScannedValue(data)}
+          onBarcodeScanned={handleBarcodeScanned}
         />
       )}
 
@@ -71,9 +99,22 @@ export default function Scan() {
           <View style={styles.resultCard}>
             <Text style={styles.resultLabel}>Scanned result</Text>
             <Text selectable style={styles.resultValue}>{scannedValue}</Text>
+            <View style={styles.resultActions}>
+              <TouchableOpacity style={styles.secondaryButton} onPress={copyResult}>
+                <Text style={styles.secondaryButtonText}>{copied ? 'Copied!' : 'Copy'}</Text>
+              </TouchableOpacity>
+              {isWebLink && (
+                <TouchableOpacity style={styles.openLinkButton} onPress={openLink}>
+                  <Text style={styles.primaryButtonText}>Open Link</Text>
+                </TouchableOpacity>
+              )}
+            </View>
             <TouchableOpacity
               style={styles.primaryButton}
-              onPress={() => setScannedValue(null)}>
+              onPress={() => {
+                setCopied(false);
+                setScannedValue(null);
+              }}>
               <Text style={styles.primaryButtonText}>Scan Another Code</Text>
             </TouchableOpacity>
           </View>
@@ -140,6 +181,7 @@ const styles = StyleSheet.create({
   },
   resultLabel: { fontSize: 13, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase' },
   resultValue: { marginTop: 8, fontSize: 16, lineHeight: 23, color: '#111827' },
+  resultActions: { flexDirection: 'row', gap: 10, marginTop: 20 },
   primaryButton: {
     marginTop: 20,
     borderRadius: 12,
@@ -148,5 +190,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#f94343',
   },
+  secondaryButton: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  secondaryButtonText: { color: '#334155', fontSize: 16, fontWeight: '700' },
+  openLinkButton: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    backgroundColor: '#f94343',
+  },
   primaryButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });
+
+function isHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
