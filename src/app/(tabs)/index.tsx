@@ -1,101 +1,79 @@
-import { useState } from 'react'
-import {
-    StyleSheet, Text, View, TextInput,
-    TouchableOpacity
-} from 'react-native'
-import React from 'react'
-import QRCode from 'react-native-qrcode-svg';
 
-export default function Index() {
-    const [link, setLink] = useState('');
-    const [qrValue, setQrValue] = useState('')
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 
-    const generateQR = () => {
-        const value = link.trim();
 
-        if (!value) return;
+export default function App() {
+  return (
+    <View style={styles.container}>
+      <View style={styles.card}>
 
-        setQrValue(value);
-    };
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Link to QR Code</Text>
 
-            <TextInput
-                style={styles.input}
-                placeholder="Enter your link"
-                value={link}
-                onChangeText={setLink}
-                autoCapitalize="none"
-                keyboardType="url"
-            />
+        <View style={styles.textContainer}>
+          <Text style={styles.title}>Create Qr</Text>
 
-            <TouchableOpacity
-                style={styles.button}
-                onPress={generateQR}
-            >
-                <Text style={styles.buttonText}>Generate QR Code</Text>
-            </TouchableOpacity>
 
-            {qrValue !== '' && (
-                <View style={styles.qrContainer}>
-                    <QRCode
-                        value={qrValue}
-                        size={220}
-                    />
-                </View>
-            )}
+
         </View>
+      </View>
 
 
+      <View style={styles.card}>
 
 
-    );
+        <View style={styles.textContainer}>
+          <Text style={styles.title}>Scan Qr</Text>
+
+        </View>
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        alignItems: 'center',
-        padding: 24,
-        paddingTop: 80,
-    },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f2f2f2',
+  },
 
-    title: {
-        color : 'white',
-        fontSize: 28,
-        fontWeight: 'bold',
-        marginBottom: 30,
-    },
+  card: {
+    marginTop: 20,
+    width: 250,
+    height: 250,
+    padding: 20,
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    // alignContent:'center',
 
-    input: {
-        color: 'white',
-        width: '100%',
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 12,
-        padding: 15,
-        fontSize: 16,
-    },
+    // Shadow Android
+    elevation: 5,
 
-    button: {
-        width: '100%',
-        padding: 15,
-        borderRadius: 12,
-        alignItems: 'center',
-        marginTop: 15,
-        backgroundColor: '#f94343',
+    // Shadow iOS
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
     },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+  },
 
-    buttonText: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: '600',
-    },
+  textContainer: {
+    marginLeft: 15,
+  },
 
-    qrContainer: {
-        marginTop: 40,
-        padding: 20,
-        backgroundColor: '#fff',
-    },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+
+  subtitle: {
+    fontSize: 14,
+    color: 'gray',
+    marginTop: 5,
+  },
 });

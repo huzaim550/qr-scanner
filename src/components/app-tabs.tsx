@@ -13,6 +13,15 @@ export default function AppTabs() {
       indicatorColor={colors.backgroundElement}
       labelStyle={{ selected: { color: colors.text } }}>
       <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/home.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
+
+      <NativeTabs.Trigger name="generate">
         <NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/qr.png')}
@@ -20,7 +29,6 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
-      
      
       <NativeTabs.Trigger name="scan">
         <NativeTabs.Trigger.Label>Scan</NativeTabs.Trigger.Label>
@@ -29,6 +37,8 @@ export default function AppTabs() {
           renderingMode="template"
         />
       </NativeTabs.Trigger>
+
+     
     </NativeTabs>
   );
 }
