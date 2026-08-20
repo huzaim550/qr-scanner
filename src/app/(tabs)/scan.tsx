@@ -86,7 +86,7 @@ export default function Scan() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#111827' },
+  container: { flex: 1, backgroundColor: '#fff' },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   permissionScreen: {
     flex: 1,
@@ -103,28 +103,34 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     color: '#4b5563',
   },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
-  },
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.12)' },
   content: { flex: 1, paddingHorizontal: 24 },
-  header: { paddingTop: 18, alignItems: 'center' },
-  title: { fontSize: 28, fontWeight: '700', color: '#fff' },
-  subtitle: { marginTop: 8, fontSize: 15, color: '#e5e7eb' },
+  header: {
+    marginTop: 18,
+    alignItems: 'center',
+    borderRadius: 18,
+    paddingVertical: 14,
+    backgroundColor: '#fff',
+  },
+  title: { fontSize: 25, fontWeight: '700', color: '#111827' },
+  subtitle: { marginTop: 5, fontSize: 14, color: '#64748B' },
   scannerArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   frame: {
     width: 250,
     height: 250,
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: '#f94343',
     borderRadius: 24,
     backgroundColor: 'transparent',
   },
   tip: {
-    marginBottom: 44,
-    color: '#fff',
+    marginBottom: 32,
+    borderRadius: 14,
+    paddingVertical: 14,
+    color: '#475569',
     textAlign: 'center',
     fontSize: 15,
+    backgroundColor: '#fff',
   },
   resultCard: {
     marginBottom: 32,

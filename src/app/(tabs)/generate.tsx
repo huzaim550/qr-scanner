@@ -59,6 +59,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 24,
         paddingTop: 80,
+        backgroundColor: '#fff',
     },
 
     title: {
